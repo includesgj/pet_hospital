@@ -1,6 +1,6 @@
 com/example/sgj/aop/LogAspect.class
 com/example/sgj/dto/Result.class
+com/example/sgj/exception/BusinessException.class
 com/example/sgj/config/AppConfig.class
 com/example/sgj/Main.class
 com/example/sgj/exception/GlobalExceptionHandler.class
-com/example/sgj/exception/BusinessException.class

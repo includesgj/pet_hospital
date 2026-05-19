@@ -1,11 +1,21 @@
 package com.example.sgj.service;
 
-import java.util.List;
-
+import com.example.sgj.dto.PetDetail;
 import com.example.sgj.entity.Pet;
 
-public interface PetService {
-    
-    public List<Pet> ShowPetList();
+import java.util.List;
 
+public interface PetService {
+
+    List<Pet> showPetList(int page, int size);
+
+    Pet showPetById(Long id);
+
+    PetDetail showPetDetail(Long id);
+
+    Pet createPet(Pet pet);
+
+    Pet updatePet(Pet pet);
+
+    void deletePet(Long id);
 }

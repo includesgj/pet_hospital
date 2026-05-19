@@ -17,8 +17,9 @@
         <result property="createTime" column="create_time"/>
     </resultMap>
 
-    <select id="selectAll" resultMap="petMap">
+    <select id="selectAllByPage" resultMap="petMap">
         SELECT * FROM pets ORDER BY create_time DESC
+        LIMIT #{offset}, #{size}
     </select>
 
     
@@ -27,6 +28,9 @@
     <select id="selectById" resultMap="petMap">
         SELECT * FROM pets WHERE id = #{id}
     </select>
+
+
+
 
     <insert id="insert" parameterType="com.example.sgj.entity.Pet"
             useGeneratedKeys="true" keyProperty="id">

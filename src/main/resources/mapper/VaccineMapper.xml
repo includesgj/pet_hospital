@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.sgj.mapper.VaccineMapper">
+
+    <resultMap id="vaccineMap" type="com.example.sgj.entity.Vaccine">
+        <id property="id" column="id"/>
+        <result property="petId" column="pet_id"/>
+        <result property="vaccineName" column="vaccine_name"/>
+        <result property="vaccinateDate" column="vaccinate_date"/>
+        <result property="nextDate" column="next_date"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <select id="selectByPetId" resultMap="vaccineMap">
+        SELECT * FROM vaccines WHERE pet_id = #{petId} ORDER BY vaccinate_date DESC
+    </select>
+
+    <select id="selectById" resultMap="vaccineMap">
+        SELECT * FROM vaccines WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.example.sgj.entity.Vaccine"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO vaccines (pet_id, vaccine_name, vaccinate_date, next_date, remark)
+        VALUES (#{petId}, #{vaccineName}, #{vaccinateDate}, #{nextDate}, #{remark})
+    </insert>
+
+    <update id="update" parameterType="com.example.sgj.entity.Vaccine">
+        UPDATE vaccines SET
+            vaccine_name = #{vaccineName},
+            vaccinate_date = #{vaccinateDate},
+            next_date = #{nextDate},
+            remark = #{remark}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM vaccines WHERE id = #{id}
+    </delete>
+
+</mapper>

@@ -4,6 +4,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.filter.CommonsRequestLoggingFilter;
+import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
@@ -17,7 +19,7 @@ import org.slf4j.LoggerFactory;
  *   @Configuration 类本身也是 Spring Bean
  */
 @Configuration
-public class AppConfig {
+public class AppConfig implements WebMvcConfigurer {
 
     private static final Logger log = LoggerFactory.getLogger(AppConfig.class);
 
@@ -42,6 +44,24 @@ public class AppConfig {
      *   用于: 资源初始化、数据预热、连接建立
      *   Spring 容器创建 Bean → 依赖注入 → @PostConstruct → Bean 就绪
      */
+    /*
+     * addCorsMappings
+     *   全局跨域配置,实现 WebMvcConfigurer 接口
+     *   addMapping("/**")        对所有路径生效
+     *   allowedOriginPatterns    允许的源 (使用 * 匹配,新版替代 allowedOrigins)
+     *   allowedMethods           允许的 HTTP 方法, * 表示全部
+     *   allowedHeaders           允许的请求头, * 表示全部
+     *   allowCredentials         是否允许携带 Cookie
+     */
+    @Override
+    public void addCorsMappings(CorsRegistry registry) {
+        registry.addMapping("/**")
+                .allowedOriginPatterns("*")
+                .allowedMethods("*")
+                .allowedHeaders("*")
+                .allowCredentials(true);
+    }
+
     @PostConstruct
     public void init() {
         log.info("{} v{} started", appName, appVersion);

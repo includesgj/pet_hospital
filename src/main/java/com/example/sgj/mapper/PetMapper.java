@@ -2,13 +2,15 @@ package com.example.sgj.mapper;
 
 import com.example.sgj.entity.Pet;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
 @Mapper
 public interface PetMapper {
 
-    List<Pet> selectAll();
+    // offset = (page-1) * size
+    List<Pet> selectAllByPage(@Param("offset") int offset, @Param("size") int size);
 
     Pet selectById(Long id);
 
