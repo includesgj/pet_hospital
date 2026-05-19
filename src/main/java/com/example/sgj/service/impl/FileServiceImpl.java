@@ -15,10 +15,20 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
 public class FileServiceImpl implements FileService {
+
+    private static final long MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+    private static final Set<String> ALLOWED_TYPES = Set.of(
+            "image/jpeg", "image/png", "image/gif", "image/webp",
+            "application/pdf",
+            "application/msword",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "text/plain"
+    );
 
     private final FileMapper fileMapper;
     private final Path uploadDir;
@@ -37,6 +47,17 @@ public class FileServiceImpl implements FileService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public FileEntity upload(MultipartFile file, Long recordId) {
+        if (file.isEmpty()) {
+            throw new BusinessException(400, "文件不能为空");
+        }
+        if (file.getSize() > MAX_FILE_SIZE) {
+            throw new BusinessException(400, "文件大小不能超过 10MB");
+        }
+        String contentType = file.getContentType();
+        if (contentType == null || !ALLOWED_TYPES.contains(contentType)) {
+            throw new BusinessException(400, "不支持的文件类型: " + contentType);
+        }
+
         String originalName = file.getOriginalFilename();
         String storedName = UUID.randomUUID() + "_" + (originalName != null ? originalName : "file");
 
@@ -51,7 +72,7 @@ public class FileServiceImpl implements FileService {
         entity.setRecordId(recordId);
         entity.setFileName(originalName);
         entity.setFilePath(storedName);
-        entity.setFileType(file.getContentType());
+        entity.setFileType(contentType);
         entity.setFileSize(file.getSize());
         entity.setUploadTime(LocalDateTime.now());
 

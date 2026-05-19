@@ -25,7 +25,7 @@ import java.nio.file.Paths;
 import java.util.List;
 
 @RestController
-@RequestMapping("/file")
+@RequestMapping("/api/files")
 public class FileController {
 
     private final FileService fileService;
@@ -43,13 +43,15 @@ public class FileController {
         return Result.ok(fileService.upload(file, recordId));
     }
 
-    @GetMapping("/list/{recordId}")
+    @GetMapping("/by-record/{recordId}")
     public Result<List<FileEntity>> listByRecordId(@PathVariable Long recordId) {
         return Result.ok(fileService.listByRecordId(recordId));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Resource> download(@PathVariable Long id) {
+    public ResponseEntity<Resource> download(@PathVariable Long id,
+                                              @RequestParam(defaultValue = "false") boolean preview,
+                                              @RequestParam(required = false) String name) {
         FileEntity fileEntity = fileService.getById(id);
         try {
             Path filePath = uploadDir.resolve(fileEntity.getFilePath());
@@ -57,8 +59,23 @@ public class FileController {
             if (!resource.exists()) {
                 return ResponseEntity.notFound().build();
             }
-            String encodedName = URLEncoder.encode(fileEntity.getFileName(),
+
+            String contentType = fileEntity.getFileType();
+            if (contentType == null || contentType.isBlank()) {
+                contentType = MediaType.APPLICATION_OCTET_STREAM_VALUE;
+            }
+            String downloadName = (name != null && !name.isBlank()) ? name : fileEntity.getFileName();
+            String encodedName = URLEncoder.encode(downloadName,
                     StandardCharsets.UTF_8).replace("+", "%20");
+
+            if (preview && isImage(contentType)) {
+                return ResponseEntity.ok()
+                        .contentType(MediaType.parseMediaType(contentType))
+                        .header(HttpHeaders.CONTENT_DISPOSITION,
+                                "inline; filename*=UTF-8''" + encodedName)
+                        .body(resource);
+            }
+
             return ResponseEntity.ok()
                     .contentType(MediaType.APPLICATION_OCTET_STREAM)
                     .header(HttpHeaders.CONTENT_DISPOSITION,
@@ -67,6 +84,10 @@ public class FileController {
         } catch (Exception e) {
             return ResponseEntity.internalServerError().build();
         }
+    }
+
+    private boolean isImage(String contentType) {
+        return contentType != null && (contentType.startsWith("image/"));
     }
 
     @DeleteMapping("/{id}")

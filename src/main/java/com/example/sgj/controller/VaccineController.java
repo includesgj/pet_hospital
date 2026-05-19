@@ -14,21 +14,14 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
-
 @RestController
-@RequestMapping("/vaccine")
+@RequestMapping("/api/vaccines")
 public class VaccineController {
 
     private final VaccineService vaccineService;
 
     public VaccineController(VaccineService vaccineService) {
         this.vaccineService = vaccineService;
-    }
-
-    @GetMapping("/list/{petId}")
-    public Result<List<Vaccine>> listByPetId(@PathVariable Long petId) {
-        return Result.ok(vaccineService.listByPetId(petId));
     }
 
     @GetMapping("/{id}")

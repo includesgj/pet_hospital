@@ -17,18 +17,13 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping("/record")
+@RequestMapping("/api/records")
 public class RecordController {
 
     private final RecordService recordService;
 
     public RecordController(RecordService recordService) {
         this.recordService = recordService;
-    }
-
-    @GetMapping("/list/{petId}")
-    public Result<List<Record>> listByPetId(@PathVariable Long petId) {
-        return Result.ok(recordService.listByPetId(petId));
     }
 
     @GetMapping("/{id}")

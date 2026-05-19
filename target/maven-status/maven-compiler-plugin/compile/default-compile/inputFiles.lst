@@ -32,5 +32,6 @@
 /Users/songguanju/util/demo/src/main/java/com/example/sgj/entity/Record.java
 /Users/songguanju/util/demo/src/main/java/com/example/sgj/mapper/AppointmentMapper.java
 /Users/songguanju/util/demo/src/main/java/com/example/sgj/service/impl/VaccineServiceImpl.java
+/Users/songguanju/util/demo/src/main/java/com/example/sgj/scheduler/ScheduledTask.java
 /Users/songguanju/util/demo/src/main/java/com/example/sgj/service/impl/AppointmentServiceImpl.java
 /Users/songguanju/util/demo/src/main/java/com/example/sgj/service/PetService.java

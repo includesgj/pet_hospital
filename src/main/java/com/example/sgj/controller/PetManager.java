@@ -3,8 +3,14 @@ package com.example.sgj.controller;
 import com.example.sgj.dto.PetDetail;
 import com.example.sgj.dto.PetRequest;
 import com.example.sgj.dto.Result;
+import com.example.sgj.entity.Appointment;
 import com.example.sgj.entity.Pet;
+import com.example.sgj.entity.Record;
+import com.example.sgj.entity.Vaccine;
+import com.example.sgj.service.AppointmentService;
 import com.example.sgj.service.PetService;
+import com.example.sgj.service.RecordService;
+import com.example.sgj.service.VaccineService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,18 +25,30 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping("/pet")
+@RequestMapping("/api/pets")
 public class PetManager {
 
     private final PetService petService;
+    private final RecordService recordService;
+    private final VaccineService vaccineService;
+    private final AppointmentService appointmentService;
 
-    public PetManager(PetService petService) {
+    public PetManager(PetService petService, RecordService recordService,
+                      VaccineService vaccineService, AppointmentService appointmentService) {
         this.petService = petService;
+        this.recordService = recordService;
+        this.vaccineService = vaccineService;
+        this.appointmentService = appointmentService;
     }
 
-    @GetMapping("/list")
-    public Result<List<Pet>> getPetList(@RequestParam(defaultValue = "1") int page,
-                                         @RequestParam(defaultValue = "10") int size) {
+    @GetMapping
+    public Result<?> getPetList(@RequestParam(defaultValue = "1") int page,
+                                 @RequestParam(defaultValue = "10") int size,
+                                 @RequestParam(required = false) String name,
+                                 @RequestParam(required = false) String species) {
+        if (name != null || species != null) {
+            return Result.ok(petService.searchPets(name, species));
+        }
         return Result.ok(petService.showPetList(page, size));
     }
 
@@ -42,6 +60,21 @@ public class PetManager {
     @GetMapping("/{id}/detail")
     public Result<PetDetail> getPetDetail(@PathVariable Long id) {
         return Result.ok(petService.showPetDetail(id));
+    }
+
+    @GetMapping("/{petId}/records")
+    public Result<List<Record>> getRecordsByPet(@PathVariable Long petId) {
+        return Result.ok(recordService.listByPetId(petId));
+    }
+
+    @GetMapping("/{petId}/vaccines")
+    public Result<List<Vaccine>> getVaccinesByPet(@PathVariable Long petId) {
+        return Result.ok(vaccineService.listByPetId(petId));
+    }
+
+    @GetMapping("/{petId}/appointments")
+    public Result<List<Appointment>> getAppointmentsByPet(@PathVariable Long petId) {
+        return Result.ok(appointmentService.listByPetId(petId));
     }
 
     @PostMapping

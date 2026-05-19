@@ -40,4 +40,8 @@
         DELETE FROM vaccines WHERE id = #{id}
     </delete>
 
+    <select id="selectByNextDate" resultMap="vaccineMap">
+        SELECT * FROM vaccines WHERE next_date = #{date} ORDER BY next_date ASC
+    </select>
+
 </mapper>

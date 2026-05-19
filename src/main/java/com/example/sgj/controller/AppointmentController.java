@@ -3,6 +3,7 @@ package com.example.sgj.controller;
 import com.example.sgj.dto.AppointmentRequest;
 import com.example.sgj.dto.Result;
 import com.example.sgj.entity.Appointment;
+import com.example.sgj.mapper.AppointmentMapper;
 import com.example.sgj.service.AppointmentService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -12,23 +13,34 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/appointment")
+@RequestMapping("/api/appointments")
 public class AppointmentController {
 
     private final AppointmentService appointmentService;
+    private final AppointmentMapper appointmentMapper;
 
-    public AppointmentController(AppointmentService appointmentService) {
+    public AppointmentController(AppointmentService appointmentService,
+                                  AppointmentMapper appointmentMapper) {
         this.appointmentService = appointmentService;
+        this.appointmentMapper = appointmentMapper;
     }
 
-    @GetMapping("/list/{petId}")
-    public Result<List<Appointment>> listByPetId(@PathVariable Long petId) {
-        return Result.ok(appointmentService.listByPetId(petId));
+    @GetMapping
+    public Result<List<Appointment>> list(@RequestParam(required = false) Long petId,
+                                           @RequestParam(required = false) String date) {
+        if (date != null) {
+            return Result.ok(appointmentMapper.selectByDate(date));
+        }
+        if (petId != null) {
+            return Result.ok(appointmentService.listByPetId(petId));
+        }
+        return Result.fail(400, "请提供 petId 或 date 参数");
     }
 
     @GetMapping("/{id}")

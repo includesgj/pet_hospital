@@ -13,6 +13,8 @@ public interface PetService {
 
     PetDetail showPetDetail(Long id);
 
+    List<Pet> searchPets(String name, String species);
+
     Pet createPet(Pet pet);
 
     Pet updatePet(Pet pet);

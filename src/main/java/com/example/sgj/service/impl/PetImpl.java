@@ -56,6 +56,11 @@ public class PetImpl implements PetService {
     }
 
     @Override
+    public List<Pet> searchPets(String name, String species) {
+        return petMapper.search(name, species);
+    }
+
+    @Override
     @Transactional(rollbackFor = Exception.class)
     public Pet createPet(Pet pet) {
         petMapper.insert(pet);
