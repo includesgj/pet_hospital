@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.sgj.mapper.PetMapper">
+
+    <resultMap id="petMap" type="com.example.sgj.entity.Pet">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="species" column="species"/>
+        <result property="breed" column="breed"/>
+        <result property="age" column="age"/>
+        <result property="weight" column="weight"/>
+        <result property="ownerName" column="owner_name"/>
+        <result property="ownerPhone" column="owner_phone"/>
+        <result property="avatarUrl" column="avatar_url"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <select id="selectAll" resultMap="petMap">
+        SELECT * FROM pets ORDER BY create_time DESC
+    </select>
+
+    
+
+
+    <select id="selectById" resultMap="petMap">
+        SELECT * FROM pets WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.example.sgj.entity.Pet"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO pets (name, species, breed, age, weight, owner_name, owner_phone, avatar_url)
+        VALUES (#{name}, #{species}, #{breed}, #{age}, #{weight}, #{ownerName}, #{ownerPhone}, #{avatarUrl})
+    </insert>
+
+    <update id="update" parameterType="com.example.sgj.entity.Pet">
+        UPDATE pets SET
+            name = #{name},
+            species = #{species},
+            breed = #{breed},
+            age = #{age},
+            weight = #{weight},
+            owner_name = #{ownerName},
+            owner_phone = #{ownerPhone},
+            avatar_url = #{avatarUrl}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM pets WHERE id = #{id}
+    </delete>
+
+    <select id="search" resultMap="petMap">
+        SELECT * FROM pets
+        <where>
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="species != null and species != ''">
+                AND species = #{species}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+</mapper>
