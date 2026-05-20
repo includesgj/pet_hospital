@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public class AppointmentRequest {
 
@@ -16,6 +17,8 @@ public class AppointmentRequest {
     @NotBlank(message = "预约原因不能为空")
     private String reason;
 
+    private LocalDateTime remindTime;
+
     public Long getPetId() { return petId; }
     public void setPetId(Long petId) { this.petId = petId; }
 
@@ -24,4 +27,7 @@ public class AppointmentRequest {
 
     public String getReason() { return reason; }
     public void setReason(String reason) { this.reason = reason; }
+
+    public LocalDateTime getRemindTime() { return remindTime; }
+    public void setRemindTime(LocalDateTime remindTime) { this.remindTime = remindTime; }
 }

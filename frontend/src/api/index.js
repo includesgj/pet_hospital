@@ -35,6 +35,8 @@ export const deleteVaccine = (id) => api.delete(`/vaccines/${id}`)
 
 // ---- 预约 ----
 export const getAppointmentList = (params) => api.get('/appointments', { params })
+export const getAllAppointments = () => api.get('/appointments/all')
+export const getAppointmentReminders = (params) => api.get('/appointments/reminders', { params })
 export const getAppointmentById = (id) => api.get(`/appointments/${id}`)
 export const createAppointment = (data) => api.post('/appointments', data)
 export const cancelAppointment = (id) => api.put(`/appointments/${id}/cancel`)

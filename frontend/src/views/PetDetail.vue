@@ -7,17 +7,17 @@
       <div class="card">
         <div class="card-header">
           <h3>{{ pet.name }} - {{ pet.species }}{{ pet.breed ? ' / ' + pet.breed : '' }}</h3>
-          <div style="display:flex;gap:8px;">
+          <div class="action-group">
             <router-link :to="`/pets/${pet.id}/edit`" class="btn btn-sm">编辑</router-link>
             <button class="btn btn-sm btn-danger" @click="handleDeletePet">删除</button>
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;font-size:14px;">
-          <div><span style="color:#999;">年龄</span> {{ pet.age }} 岁</div>
-          <div><span style="color:#999;">体重</span> {{ pet.weight }} kg</div>
-          <div><span style="color:#999;">主人</span> {{ pet.ownerName }}</div>
-          <div><span style="color:#999;">电话</span> {{ pet.ownerPhone || '-' }}</div>
-          <div><span style="color:#999;">登记时间</span> {{ formatDate(pet.createTime) }}</div>
+        <div class="info-grid">
+          <div><span>年龄</span>{{ pet.age }} 岁</div>
+          <div><span>体重</span>{{ pet.weight }} kg</div>
+          <div><span>主人</span>{{ pet.ownerName }}</div>
+          <div><span>电话</span>{{ pet.ownerPhone || '-' }}</div>
+          <div><span>登记时间</span>{{ formatDate(pet.createTime) }}</div>
         </div>
       </div>
 
@@ -30,31 +30,36 @@
 
         <div v-if="records.length === 0" class="empty">暂无病历记录</div>
 
-        <div v-for="r in records" :key="r.id" style="border:1px solid #f0f0f0;border-radius:4px;padding:14px;margin-bottom:12px;">
+        <div v-for="r in records" :key="r.id" class="record-item">
           <!-- 病历基本信息 -->
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div class="record-title-row">
             <div>
               <strong>{{ r.title }}</strong>
-              <span style="color:#999;margin-left:10px;font-size:13px;">{{ r.doctor || '-' }}</span>
-              <span style="color:#999;margin-left:10px;font-size:13px;">{{ r.recordDate || '-' }}</span>
+              <span class="record-meta">{{ r.doctor || '-' }}</span>
+              <span class="record-meta">{{ r.recordDate || '-' }}</span>
             </div>
             <button class="btn btn-sm btn-danger" @click="handleDeleteRecord(r.id)">删除</button>
           </div>
-          <div v-if="r.diagnosis" style="font-size:13px;color:#666;margin-bottom:4px;">诊断: {{ r.diagnosis }}</div>
-          <div v-if="r.treatment" style="font-size:13px;color:#666;">治疗: {{ r.treatment }}</div>
+          <div v-if="r.diagnosis" class="record-text">诊断: {{ r.diagnosis }}</div>
+          <div v-if="r.treatment" class="record-text">治疗: {{ r.treatment }}</div>
 
           <!-- 关联文件列表 -->
-          <div v-if="recordFiles[r.id] && recordFiles[r.id].length" style="margin-top:10px;padding-top:10px;border-top:1px dashed #e8e8e8;">
-            <div style="font-size:13px;color:#999;margin-bottom:6px;">附件 ({{ recordFiles[r.id].length }})</div>
+          <div v-if="recordFiles[r.id] && recordFiles[r.id].length" class="file-block">
+            <div class="file-block-title">附件 ({{ recordFiles[r.id].length }})</div>
             <div v-for="f in recordFiles[r.id]" :key="f.id" class="file-item">
-              <span class="file-name" @click="downloadFile(f)">{{ f.fileName }}</span>
-              <span class="file-info">{{ formatSize(f.fileSize) }} · {{ formatDate(f.uploadTime) }}</span>
-              <button class="btn btn-sm btn-danger" style="margin-left:8px;" @click="handleDeleteFile(f.id, r.id)">删除</button>
+              <div>
+                <div class="file-name">{{ f.fileName }}</div>
+                <div class="file-info">{{ formatSize(f.fileSize) }} · {{ formatDate(f.uploadTime) }}</div>
+              </div>
+              <div class="action-group">
+                <button class="btn btn-sm" @click="downloadFile(f)">下载</button>
+                <button class="btn btn-sm btn-danger" @click="handleDeleteFile(f.id, r.id)">删除</button>
+              </div>
             </div>
           </div>
 
           <!-- 上传文件按钮 -->
-          <div style="margin-top:8px;">
+          <div class="file-actions">
             <input
               type="file"
               :ref="el => fileInputs[r.id] = el"
@@ -62,7 +67,7 @@
               @change="(e) => handleFileSelect(e, r.id)"
             />
             <button class="btn btn-sm" @click="fileInputs[r.id]?.click()">上传附件</button>
-            <span v-if="uploading[r.id]" style="font-size:12px;color:#999;margin-left:8px;">上传中...</span>
+            <span v-if="uploading[r.id]" class="upload-tip">上传中...</span>
           </div>
         </div>
       </div>
@@ -74,7 +79,7 @@
           <button class="btn btn-primary btn-sm" @click="openVaccineForm()">新增疫苗</button>
         </div>
         <div v-if="vaccines.length === 0" class="empty">暂无疫苗记录</div>
-        <table v-else class="table">
+        <table v-else class="table data-table">
           <thead>
             <tr><th>疫苗名称</th><th>接种日期</th><th>下次接种</th><th>备注</th><th>操作</th></tr>
           </thead>
@@ -96,8 +101,18 @@
           <h3>预约记录</h3>
           <button class="btn btn-primary btn-sm" @click="openAppointmentForm()">新增预约</button>
         </div>
+        <div v-if="latestAppointment" class="latest-appointment">
+          <div>
+            <strong>最近预约</strong>
+            <span>{{ latestAppointment.reason }}</span>
+          </div>
+          <div class="reminder-meta">
+            <span>{{ latestAppointment.appointmentDate }}</span>
+            <span :class="statusClass(latestAppointment.status)">{{ statusLabel(latestAppointment.status) }}</span>
+          </div>
+        </div>
         <div v-if="appointments.length === 0" class="empty">暂无预约记录</div>
-        <table v-else class="table">
+        <table v-else class="table data-table">
           <thead>
             <tr><th>原因</th><th>日期</th><th>状态</th><th>操作</th></tr>
           </thead>
@@ -106,10 +121,12 @@
               <td>{{ a.reason }}</td>
               <td>{{ a.appointmentDate }}</td>
               <td><span :class="statusClass(a.status)">{{ statusLabel(a.status) }}</span></td>
-              <td style="display:flex;gap:4px;">
-                <button v-if="a.status==='PENDING'" class="btn btn-sm btn-success" @click="handleConfirm(a.id)">确认</button>
-                <button v-if="a.status==='PENDING'" class="btn btn-sm" @click="handleCancel(a.id)">取消</button>
-                <button class="btn btn-sm btn-danger" @click="handleDeleteAppointment(a.id)">删除</button>
+              <td>
+                <div class="action-group">
+                  <button v-if="a.status==='PENDING'" class="btn btn-sm btn-success" @click="handleConfirm(a.id)">确认</button>
+                  <button v-if="a.status==='PENDING'" class="btn btn-sm" @click="handleCancel(a.id)">取消</button>
+                  <button class="btn btn-sm btn-danger" @click="handleDeleteAppointment(a.id)">删除</button>
+                </div>
               </td>
             </tr>
           </tbody>
@@ -161,7 +178,10 @@
       <div class="modal">
         <h3>新增预约</h3>
         <div class="form-group"><label>预约原因 *</label><input v-model="appointmentForm.reason" /></div>
-        <div class="form-group"><label>预约日期 *</label><input v-model="appointmentForm.appointmentDate" type="date" /></div>
+        <div class="form-row">
+          <div class="form-group"><label>预约日期 *</label><input v-model="appointmentForm.appointmentDate" type="date" /></div>
+          <div class="form-group"><label>提醒时间</label><input v-model="appointmentForm.remindTime" type="datetime-local" /></div>
+        </div>
         <div class="modal-actions">
           <button class="btn" @click="showAppointmentForm=false">取消</button>
           <button class="btn btn-primary" @click="handleCreateAppointment" :disabled="!appointmentForm.reason || !appointmentForm.appointmentDate">保存</button>
@@ -172,7 +192,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   getPetDetail, deletePet,
@@ -203,7 +223,9 @@ const recordFormFile = ref(null)  // file selected in record create modal
 
 const recordForm = ref({ title:'', diagnosis:'', treatment:'', doctor:'', recordDate:'' })
 const vaccineForm = ref({ vaccineName:'', vaccinateDate:'', nextDate:'', remark:'' })
-const appointmentForm = ref({ reason:'', appointmentDate:'' })
+const appointmentForm = ref({ reason:'', appointmentDate:'', remindTime:'' })
+
+const latestAppointment = computed(() => appointments.value.find(a => a.status !== 'CANCELLED') || null)
 
 function formatDate(d) { return d ? d.split('T')[0] : '' }
 function formatSize(bytes) {
@@ -244,7 +266,7 @@ function onRecordFormFileChange(e) {
 
 function openRecordForm() { recordForm.value = { title:'', diagnosis:'', treatment:'', doctor:'', recordDate:'' }; recordFormFile.value = null; showRecordForm.value = true }
 function openVaccineForm() { vaccineForm.value = { vaccineName:'', vaccinateDate:'', nextDate:'', remark:'' }; showVaccineForm.value = true }
-function openAppointmentForm() { appointmentForm.value = { reason:'', appointmentDate:'' }; showAppointmentForm.value = true }
+function openAppointmentForm() { appointmentForm.value = { reason:'', appointmentDate:'', remindTime:'' }; showAppointmentForm.value = true }
 
 // ---- 病历 ----
 async function handleCreateRecord() {
@@ -304,7 +326,15 @@ async function handleDeleteVaccine(id) {
 
 // ---- 预约 ----
 async function handleCreateAppointment() {
-  try { await createAppointment({ ...appointmentForm.value, petId }); showAppointmentForm.value = false; fetchData() } catch(e) { alert('创建失败') }
+  try {
+    await createAppointment({
+      ...appointmentForm.value,
+      petId,
+      remindTime: appointmentForm.value.remindTime ? `${appointmentForm.value.remindTime}:00` : null
+    })
+    showAppointmentForm.value = false
+    fetchData()
+  } catch(e) { alert('创建失败') }
 }
 async function handleCancel(id) { try { await cancelAppointment(id); fetchData() } catch(e) {} }
 async function handleConfirm(id) { try { await confirmAppointment(id); fetchData() } catch(e) {} }

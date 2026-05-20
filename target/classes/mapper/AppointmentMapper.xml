@@ -7,32 +7,82 @@
     <resultMap id="appointmentMap" type="com.example.sgj.entity.Appointment">
         <id property="id" column="id"/>
         <result property="petId" column="pet_id"/>
+        <result property="petName" column="pet_name"/>
         <result property="appointmentDate" column="appointment_date"/>
         <result property="reason" column="reason"/>
         <result property="status" column="status"/>
+        <result property="remindTime" column="remind_time"/>
+        <result property="reminded" column="reminded"/>
         <result property="createTime" column="create_time"/>
     </resultMap>
 
+    <sql id="appointmentColumns">
+        a.id, a.pet_id, p.name AS pet_name, a.appointment_date, a.reason,
+        a.status, a.remind_time, a.reminded, a.create_time
+    </sql>
+
+    <select id="selectAll" resultMap="appointmentMap">
+        SELECT <include refid="appointmentColumns"/>
+        FROM appointments a
+        LEFT JOIN pets p ON a.pet_id = p.id
+        ORDER BY a.appointment_date DESC, a.create_time DESC
+    </select>
+
     <select id="selectByPetId" resultMap="appointmentMap">
-        SELECT * FROM appointments WHERE pet_id = #{petId} ORDER BY appointment_date DESC
+        SELECT <include refid="appointmentColumns"/>
+        FROM appointments a
+        LEFT JOIN pets p ON a.pet_id = p.id
+        WHERE a.pet_id = #{petId}
+        ORDER BY a.appointment_date DESC
     </select>
 
     <select id="selectById" resultMap="appointmentMap">
-        SELECT * FROM appointments WHERE id = #{id}
+        SELECT <include refid="appointmentColumns"/>
+        FROM appointments a
+        LEFT JOIN pets p ON a.pet_id = p.id
+        WHERE a.id = #{id}
     </select>
 
     <select id="selectByDate" resultMap="appointmentMap">
-        SELECT * FROM appointments WHERE appointment_date = #{date} ORDER BY create_time DESC
+        SELECT <include refid="appointmentColumns"/>
+        FROM appointments a
+        LEFT JOIN pets p ON a.pet_id = p.id
+        WHERE a.appointment_date = #{date}
+        ORDER BY a.create_time DESC
+    </select>
+
+    <select id="selectReminders" resultMap="appointmentMap">
+        SELECT <include refid="appointmentColumns"/>
+        FROM appointments a
+        LEFT JOIN pets p ON a.pet_id = p.id
+        WHERE a.status != 'CANCELLED'
+          AND a.appointment_date BETWEEN #{start} AND #{end}
+        ORDER BY a.appointment_date ASC, a.create_time ASC
+    </select>
+
+    <select id="selectDueReminders" resultMap="appointmentMap">
+        SELECT <include refid="appointmentColumns"/>
+        FROM appointments a
+        LEFT JOIN pets p ON a.pet_id = p.id
+        WHERE a.status != 'CANCELLED'
+          AND IFNULL(a.reminded, 0) = 0
+          AND a.remind_time IS NOT NULL
+          AND a.remind_time &lt;= #{now}
+        ORDER BY a.remind_time ASC
     </select>
 
     <insert id="insert" parameterType="com.example.sgj.entity.Appointment"
             useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO appointments (pet_id, appointment_date, reason, status)
-        VALUES (#{petId}, #{appointmentDate}, #{reason}, 'PENDING')
+        INSERT INTO appointments (pet_id, appointment_date, reason, status, remind_time, reminded)
+        VALUES (#{petId}, #{appointmentDate}, #{reason}, 'PENDING', #{remindTime}, 0)
     </insert>
 
     <update id="updateStatus">
         UPDATE appointments SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <update id="markReminded">
+        UPDATE appointments SET reminded = 1 WHERE id = #{id}
     </update>
 
     <delete id="deleteById">

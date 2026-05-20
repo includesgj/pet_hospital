@@ -59,6 +59,8 @@ CREATE TABLE IF NOT EXISTS appointments (
     appointment_date DATE         NOT NULL COMMENT '预约日期',
     reason           VARCHAR(200) NOT NULL COMMENT '预约原因',
     status           VARCHAR(20)  DEFAULT 'PENDING' COMMENT 'PENDING/CONFIRMED/CANCELLED',
+    remind_time      DATETIME     COMMENT '提醒时间',
+    reminded         TINYINT      DEFAULT 0 COMMENT '是否已提醒',
     create_time      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (pet_id) REFERENCES pets(id) ON DELETE CASCADE
 );
@@ -73,11 +75,29 @@ VALUES ('豆豆', '狗', '金毛', 24, 28.5, '张三', '13800138001');
 INSERT INTO pets (name, species, breed, age, weight, owner_name, owner_phone)
 VALUES ('咪咪', '猫', '英短', 12, 4.2, '李四', '13800138002');
 
+INSERT INTO pets (name, species, breed, age, weight, owner_name, owner_phone)
+VALUES ('球球', '狗', '柯基', 18, 11.8, '王芳', '13800138003');
+
+INSERT INTO pets (name, species, breed, age, weight, owner_name, owner_phone)
+VALUES ('小雪', '兔子', '垂耳兔', 8, 2.1, '赵敏', '13800138004');
+
+INSERT INTO pets (name, species, breed, age, weight, owner_name, owner_phone)
+VALUES ('布丁', '猫', '布偶', 30, 5.6, '陈晨', '13800138005');
+
 INSERT INTO records (pet_id, title, diagnosis, treatment, doctor, record_date)
 VALUES (1, '常规体检', '健康状况良好', '建议每周洗澡,保持运动', '王医生', '2026-05-01');
 
 INSERT INTO records (pet_id, title, diagnosis, treatment, doctor, record_date)
 VALUES (2, '皮肤检查', '真菌感染', '外用克霉唑软膏,每日2次,连续2周', '王医生', '2026-05-10');
+
+INSERT INTO records (pet_id, title, diagnosis, treatment, doctor, record_date)
+VALUES (3, '肠胃不适', '轻微消化不良', '少量多餐,观察两天,必要时复诊', '刘医生', '2026-05-12');
+
+INSERT INTO records (pet_id, title, diagnosis, treatment, doctor, record_date)
+VALUES (4, '牙齿检查', '门齿磨损正常', '调整干草比例,两个月后复查', '周医生', '2026-05-15');
+
+INSERT INTO records (pet_id, title, diagnosis, treatment, doctor, record_date)
+VALUES (5, '眼部复查', '轻微流泪,无明显感染', '每日清洁眼周,继续观察', '刘医生', '2026-05-18');
 
 INSERT INTO vaccines (pet_id, vaccine_name, vaccinate_date, next_date, remark)
 VALUES (1, '狂犬疫苗', '2026-01-15', '2027-01-15', '每年一次');
@@ -85,8 +105,24 @@ VALUES (1, '狂犬疫苗', '2026-01-15', '2027-01-15', '每年一次');
 INSERT INTO vaccines (pet_id, vaccine_name, vaccinate_date, next_date, remark)
 VALUES (2, '猫三联', '2026-03-20', '2026-06-20', '需加强针');
 
-INSERT INTO appointments (pet_id, appointment_date, reason, status)
-VALUES (1, '2026-06-01', '年度体检', 'CONFIRMED');
+INSERT INTO vaccines (pet_id, vaccine_name, vaccinate_date, next_date, remark)
+VALUES (3, '犬六联', '2026-04-02', '2026-06-02', '第二针');
 
-INSERT INTO appointments (pet_id, appointment_date, reason, status)
-VALUES (2, '2026-05-25', '复查皮肤', 'PENDING');
+INSERT INTO vaccines (pet_id, vaccine_name, vaccinate_date, next_date, remark)
+VALUES (5, '猫三联', '2026-02-16', '2027-02-16', '年度免疫');
+
+INSERT INTO appointments (pet_id, appointment_date, reason, status, remind_time)
+VALUES (1, '2026-06-01', '年度体检', 'CONFIRMED', '2026-05-31 09:00:00');
+
+INSERT INTO appointments (pet_id, appointment_date, reason, status, remind_time)
+VALUES (2, '2026-05-25', '复查皮肤', 'PENDING', '2026-05-24 09:00:00');
+
+INSERT INTO appointments (pet_id, appointment_date, reason, status, remind_time)
+VALUES (3, '2026-05-22', '肠胃复查', 'PENDING', '2026-05-21 09:30:00');
+
+INSERT INTO appointments (pet_id, appointment_date, reason, status, remind_time)
+VALUES (4, '2026-05-24', '牙齿复查', 'CONFIRMED', '2026-05-23 10:00:00');
+
+INSERT INTO appointments (pet_id, appointment_date, reason, status, remind_time, reminded)
+VALUES (5, '2026-05-19', '眼部复查', 'CANCELLED', '2026-05-18 09:00:00', 1);
+

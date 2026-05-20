@@ -1,16 +1,21 @@
 <template>
   <div>
-    <div class="toolbar">
-      <h2>宠物管理</h2>
+    <div class="toolbar page-title">
+      <div>
+        <h2>宠物管理</h2>
+        <p>维护宠物资料和主人联系方式</p>
+      </div>
       <router-link to="/pets/new" class="btn btn-primary">新增宠物</router-link>
     </div>
 
-    <div class="card" style="padding: 12px 20px;">
-      <div class="form-row" style="margin-bottom:0;">
-        <div class="form-group" style="margin-bottom:0;">
+    <div class="card filter-card">
+      <div class="form-row compact-row">
+        <div class="form-group">
+          <label>宠物名称</label>
           <input v-model="searchName" placeholder="搜索宠物名称" @keyup.enter="doSearch" />
         </div>
-        <div class="form-group" style="margin-bottom:0;">
+        <div class="form-group">
+          <label>物种</label>
           <select v-model="searchSpecies" @change="doSearch">
             <option value="">全部物种</option>
             <option value="狗">狗</option>
@@ -27,7 +32,7 @@
 
     <div v-else-if="pets.length === 0" class="card empty">暂无宠物数据</div>
 
-    <table v-else class="table card">
+    <table v-else class="table card data-table">
       <thead>
         <tr>
           <th>名称</th>
@@ -42,7 +47,7 @@
       <tbody>
         <tr v-for="pet in pets" :key="pet.id">
           <td>
-            <router-link :to="`/pets/${pet.id}`" style="color:#1890ff;font-weight:500;">
+            <router-link :to="`/pets/${pet.id}`" class="pet-name-link">
               {{ pet.name }}
             </router-link>
           </td>
@@ -52,8 +57,10 @@
           <td>{{ pet.weight }} kg</td>
           <td>{{ pet.ownerName }}</td>
           <td>
-            <router-link :to="`/pets/${pet.id}/edit`" class="btn btn-sm">编辑</router-link>
-            <button class="btn btn-sm btn-danger" style="margin-left:6px;" @click="handleDelete(pet.id)">删除</button>
+            <div class="action-group">
+              <router-link :to="`/pets/${pet.id}/edit`" class="btn btn-sm">编辑</router-link>
+              <button class="btn btn-sm btn-danger" @click="handleDelete(pet.id)">删除</button>
+            </div>
           </td>
         </tr>
       </tbody>

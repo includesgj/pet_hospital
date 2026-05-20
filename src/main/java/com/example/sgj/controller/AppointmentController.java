@@ -40,7 +40,17 @@ public class AppointmentController {
         if (petId != null) {
             return Result.ok(appointmentService.listByPetId(petId));
         }
-        return Result.fail(400, "请提供 petId 或 date 参数");
+        return Result.ok(appointmentService.listAll());
+    }
+
+    @GetMapping("/all")
+    public Result<List<Appointment>> listAll() {
+        return Result.ok(appointmentService.listAll());
+    }
+
+    @GetMapping("/reminders")
+    public Result<List<Appointment>> reminders(@RequestParam(required = false) Integer days) {
+        return Result.ok(appointmentService.listReminders(days));
     }
 
     @GetMapping("/{id}")
@@ -54,6 +64,7 @@ public class AppointmentController {
         appointment.setPetId(request.getPetId());
         appointment.setAppointmentDate(request.getAppointmentDate());
         appointment.setReason(request.getReason());
+        appointment.setRemindTime(request.getRemindTime());
         return Result.ok(appointmentService.create(appointment));
     }
 

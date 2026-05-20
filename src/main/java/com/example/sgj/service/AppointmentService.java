@@ -6,7 +6,11 @@ import java.util.List;
 
 public interface AppointmentService {
 
+    List<Appointment> listAll();
+
     List<Appointment> listByPetId(Long petId);
+
+    List<Appointment> listReminders(Integer days);
 
     Appointment getById(Long id);
 
